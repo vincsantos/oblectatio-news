@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OBLECTATIO News</title>
+<meta name="claude:search" content="Protótipo de portal de notícias em estilo de jornal antigo, com cadernos, coluna de humor, tópicos em alta e uma tela de demonstração para escrever matérias. As notícias são exemplos fictícios.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eee2c4;--tx:#2a2116;--mu:#6d5a3c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#211b12;--tx:#eadfc4;--mu:#b5a07a}}
+:root[data-theme=light]{color-scheme:light;--bg:#eee2c4;--tx:#2a2116;--mu:#6d5a3c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211b12;--tx:#eadfc4;--mu:#b5a07a}
+body{margin:0;color:var(--tx);background:var(--bg) radial-gradient(ellipse at 50% 30%,transparent 55%,rgba(120,85,35,.22));font:var(--fs,17px)/1.5 "Old Standard TT",Georgia,serif}
+.w{max-width:1000px;margin:auto;padding:14px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15;margin:0 0 6px}
+header{text-align:center}
+h1{font-size:clamp(2.2rem,9vw,4.6rem);font-weight:900}
+.d{border-block:3px double var(--tx);padding:4px;font-size:.85em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 0;border-bottom:1px solid var(--tx);margin-bottom:14px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--mu);padding:5px 10px}
+button{cursor:pointer}nav button{color:#fbf3df;border-color:transparent}nav button.on{font-weight:700;outline:2px solid var(--tx);outline-offset:1px}
+main{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+#feed{flex:3 1 440px;min-width:0}aside{flex:1 1 200px;border-left:1px solid var(--mu);padding-left:14px}
+.cols{columns:2 220px;column-gap:24px;column-rule:1px solid var(--mu)}
+article{break-inside:avoid;margin-bottom:14px;border-bottom:1px solid var(--mu);padding-bottom:8px;overflow-wrap:anywhere}
+article p{margin:4px 0;text-align:justify;hyphens:auto;white-space:pre-line}
+.lead h2{font-size:1.9em}.lead p::first-letter{float:left;font:900 3.2em/.9 "Playfair Display",serif;margin-right:6px}
+small{color:var(--mu);font-style:italic}
+.ad{border:3px double var(--mu);padding:16px;text-align:center;color:var(--mu);margin:0 0 14px}
+form{display:grid;gap:8px}
+label{margin-right:10px}
+#panel{border:3px double var(--mu);padding:10px;margin-bottom:12px}
+[hidden]{display:none}
+figure{margin:0 0 6px;cursor:pointer}figure img{display:block;width:100%;box-sizing:border-box;border:1px solid var(--mu);padding:3px;filter:sepia(1) contrast(.95);transition:filter .5s}figure:hover img,figure.cor img{filter:none}figcaption{font-size:.8em;font-style:italic;color:var(--mu)}
+</style></head><body><div class="w">
+<header><small>Fundado em 2026 · São Paulo · Edição digital</small><h1>OBLECTATIO News</h1><div class="d" id="hoje"></div></header>
+<nav id="tabs"></nav>
+<div id="panel" hidden></div>
+<div class="ad">Espaço para anúncio (AdSense)</div>
+<main><section id="feed"></section>
+<aside><h3>Outros assuntos</h3><p>Receitas<br>Viagens<br>Games<br>Empregos</p>
+<button id="cfg">Personalizar</button><div class="ad" style="margin-top:14px">Anúncio lateral</div></aside></main>
+<small>Notícias: Agência Brasil. A coluna O Riso do Dia é ficção. Imagens meramente ilustrativas.</small>
+</div>
+<script>
+const S=["Destaques","Brasil","Mundo","Economia","Esportes","Tecnologia","História","O Riso do Dia"];
+const base={História:[["1822: o Brasil declara sua independência","Em 7 de setembro, Dom Pedro rompe com Portugal."],["1889: proclamada a República","Em 15 de novembro, chega ao fim a monarquia no Brasil."]],
+"O Riso do Dia":[["Humor: homem promete começar a dieta em 2028","Segundo ele, 2027 será apenas um ano de aquecimento."],["Humor: uva-passa pede desculpas pela ceia","“Só estava no arroz porque me convidaram”, declarou."]]};
+const U="Voz da Comunidade",W="Nova matéria";
+let p={off:[],big:false,posts:[]},cur="Destaques";
+try{Object.assign(p,JSON.parse(localStorage.getItem("cn"))||{})}catch(e){}
+const $=i=>document.getElementById(i);
+const save=()=>{try{localStorage.setItem("cn",JSON.stringify(p))}catch(e){}};
+function el(tag,text,par){const e=document.createElement(tag);e.textContent=text;par.appendChild(e);return e}
+function draw(){
+const t=[...S.filter(k=>!p.off.includes(k)),U,W];
+if(!t.includes(cur))cur=t[0];
+$("tabs").textContent="";
+t.forEach(k=>{const b=el("button",k,$("tabs"));b.className=k==cur?"on":"";b.style.background={Destaques:"#7a4a3a",Brasil:"#566246",Mundo:"#46606b",Economia:"#76602f",Esportes:"#4f6658",Tecnologia:"#585a72",História:"#6b5236","O Riso do Dia":"#7d5468","Voz da Comunidade":"#80573a","Nova matéria":"#5c5348"}[k];b.onclick=()=>{cur=k;draw()}});
+document.documentElement.style.setProperty("--fs",p.big?"20px":"17px");
+const f=$("feed");f.textContent="";
+el("h2",cur,f);
+if(cur==W)return form(f);
+if(cur==U)el("small","Textos de leitores. No site real, só aparecem após aprovação.",f);
+const mine=p.posts.filter(x=>x.s==cur).map(x=>[x.t,x.x,"Sua matéria de teste"]).reverse();
+const list=[...mine,...(base[cur]||[])];
+if(!list.length)el("p","Nada publicado ainda. Teste em “Nova matéria”.",f);
+const cols=document.createElement("div");cols.className="cols";
+list.forEach((n,i)=>{const a=document.createElement("article");if(!i)a.className="lead";if(n[2]!="Sua matéria de teste")foto(a,i);el("h2",n[0],a);el("p",n[1],a);el("small",n[2]||(cur=="História"?"Marco histórico":"Humor (ficção)"),a);if(/^https:/.test(n[3]||"")){const l=el("a"," Ler na íntegra",a);l.href=n[3];l.target="_blank";l.rel="noopener";l.style.color="inherit"}(i?cols:f).appendChild(a)});
+f.appendChild(cols);
+}
+function foto(a,i){
+const c=[["#8fc1dd","#f2c14e","#5f8f52"],["#f0b08a","#fff1b8","#7a5c8e"],["#a9d3c9","#e8735a","#3f6f7a"]][(S.indexOf(cur)+i+3)%3];
+const g=el("figure","",a),m=el("img","",g);
+m.alt="Ilustração de paisagem";
+m.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 170" width="640" height="340"><rect width="320" height="170" fill="${c[0]}"/><circle cx="${60+i*90%220}" cy="50" r="24" fill="${c[1]}"/><path d="M0 130Q80 70 170 125T320 100V170H0Z" fill="${c[2]}"/><path d="M0 150Q110 120 200 150T320 140V170H0Z" fill="#3d4a35"/></svg>`);
+el("figcaption","Imagem ilustrativa",g);
+g.onclick=()=>g.classList.toggle("cor");
+}
+function form(f){
+el("p","Demonstração: o texto fica salvo só neste navegador e ninguém mais o vê.",f);
+const m=el("form","",f);
+const t=el("input","",m);t.placeholder="Título";t.required=true;t.maxLength=120;
+const s=el("select","",m);[...S,U].forEach(k=>el("option",k,s));
+const x=el("textarea","",m);x.placeholder="Escreva a matéria";x.rows=7;x.required=true;x.maxLength=3000;
+el("button","Publicar",m);
+m.onsubmit=e=>{e.preventDefault();p.posts.push({t:t.value,x:x.value,s:s.value});p.off=p.off.filter(k=>k!=s.value);cur=s.value;save();draw()};
+}
+$("cfg").onclick=()=>{const b=$("panel");b.hidden=!b.hidden;if(b.hidden)return;b.textContent="";
+const box=(txt,on,fn)=>{const l=el("label","",b),c=el("input","",l);c.type="checkbox";c.checked=on;l.append(" "+txt);c.onchange=()=>{fn(c.checked);save();draw()}};
+S.forEach(k=>box(k,!p.off.includes(k),v=>p.off=v?p.off.filter(y=>y!=k):[...p.off,k]));
+box("Texto maior",p.big,v=>p.big=v);b.scrollIntoView()};
+$("hoje").textContent=new Date().toLocaleDateString("pt-BR",{dateStyle:"full"});
+draw();
+fetch("/api/noticias").then(r=>r.json()).then(d=>{Object.assign(base,d);if(cur!=W)draw()}).catch(()=>{});
+</script></body></html>
